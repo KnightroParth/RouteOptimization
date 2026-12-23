@@ -1,18 +1,11 @@
 """Supabase database client singleton."""
 import os
+import time
 from supabase import create_client, Client
 from dotenv import load_dotenv
 
 load_dotenv()
 
-DEFAULT_SUPABASE_URL = "https://edvishnlwtostwlcakqz.supabase.co"
-DEFAULT_SUPABASE_KEY = (
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVk"
-    "dmlzaG5sd3Rvc3R3bGNha3F6Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5MTUz"
-    "NjkzMCwiZXhwIjoyMTA3MTEyOTMwfQ.86HVPl9Ex_0VxEK3XzPwImoVrtZ-ta5iJ2q-hNDpUy0"
-)
-
-import time
 
 _supabase: Client | None = None
 _db_status: bool | None = None
@@ -23,12 +16,12 @@ def get_supabase() -> Client:
     """Return a cached Supabase client."""
     global _supabase
     if _supabase is None:
-        url = os.getenv("SUPABASE_URL") or DEFAULT_SUPABASE_URL
-        key = (
-            os.getenv("SUPABASE_SERVICE_KEY")
-            or os.getenv("SUPABASE_KEY")
-            or DEFAULT_SUPABASE_KEY
-        )
+        url = os.getenv("SUPABASE_URL")
+        key = os.getenv("SUPABASE_SERVICE_KEY") or os.getenv("SUPABASE_KEY")
+        if not url or not key:
+            raise RuntimeError(
+                "Set SUPABASE_URL and SUPABASE_SERVICE_KEY in the environment or .env"
+            )
         _supabase = create_client(url, key)
     return _supabase
 
