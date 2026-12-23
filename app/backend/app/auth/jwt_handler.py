@@ -10,9 +10,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-configured_secret = os.getenv("JWT_SECRET")
-DEFAULT_SECRET = "mr-route-optimization-jwt-secret-key-2026-pvgcoet"
-SECRET_KEY = configured_secret or DEFAULT_SECRET
+SECRET_KEY = os.getenv("JWT_SECRET")
+if not SECRET_KEY:
+    raise RuntimeError("Set JWT_SECRET in the environment or .env")
 ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 EXPIRATION = int(os.getenv("JWT_EXPIRATION_MINUTES", "480"))
 
